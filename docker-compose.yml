@@ -1,0 +1,50 @@
+# Ejecutar desde backend-mpaz: docker compose up -d --build
+x-common-env: &common-env
+  SECRET: "mpaz_clave_secreta_jwt_2026_segura"
+  SPRING_DATASOURCE_URL: jdbc:mysql://mysql-mpaz:3306/bd_mpaz?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+  SPRING_DATASOURCE_USERNAME: root
+  SPRING_DATASOURCE_PASSWORD: ""
+
+services:
+  mysql-mpaz:
+    image: mysql:8.0
+    container_name: mysql-mpaz
+    environment:
+      MYSQL_ROOT_PASSWORD: ""
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      MYSQL_DATABASE: bd_mpaz
+    ports:
+      - "3307:3306"
+
+  auth-usuario-service:
+    build: ./auth-usuario-service
+    container_name: mpaz-auth-usuario-service
+    ports:
+      - "9091:9091"
+    environment:
+      <<: *common-env
+      SERVER_PORT: 9091
+    depends_on:
+      - mysql-mpaz
+
+  academico-service:
+    build: ./academico-service
+    container_name: mpaz-academico-service
+    ports:
+      - "9092:9092"
+    environment:
+      <<: *common-env
+      SERVER_PORT: 9092
+    depends_on:
+      - mysql-mpaz
+
+  producto-service:
+    build: ./producto-service
+    container_name: mpaz-producto-service
+    ports:
+      - "9093:9093"
+    environment:
+      <<: *common-env
+      SERVER_PORT: 9093
+    depends_on:
+      - mysql-mpaz
